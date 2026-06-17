@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SQL To-Do List</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; }
+        .container { width: 300px; }
+        ul { list-style: none; padding: 0; }
+        li { background: #eee; margin: 5px 0; padding: 10px; display: flex; justify-content: space-between; }
+        button.delete { color: red; cursor: pointer; border: none; background: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>To-Do List</h2>
+        <input type="text" id="todoInput" placeholder="Add a task...">
+        <button onclick="addTask()">Add</button>
+        <ul id="todoList"></ul>
+    </div>
+
+    <script>
+        async function fetchTodos() {
+            const res = await fetch('/api/todos');
+            const todos = await res.json();
+            const list = document.getElementById('todoList');
+            list.innerHTML = '';
+            todos.forEach(todo => {
+                list.innerHTML += `
+                    <li>
+                        ${todo.task}
+                        <button class="delete" onclick="deleteTask(${todo.id})">✖</button>
+                    </li>`;
+            });
+        }
+
+        async function addTask() {
+            const input = document.getElementById('todoInput');
+            await fetch('/api/todos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ task: input.value })
+            });
+            input.value = '';
+            fetchTodos();
+        }
+
+        async function deleteTask(id) {
+            await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+            fetchTodos();
+        }
+
+        fetchTodos();
+    </script>
+</body>
+</html>
